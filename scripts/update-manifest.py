@@ -102,10 +102,10 @@ def main() -> int:
     )
     text = MANIFEST.read_text()
     new_text, count = re.subn(
-        r"      # BEGIN MANAGED EXTRA-DATA\n.*?\n      # END MANAGED EXTRA-DATA",
+        r"^[ \t]*# BEGIN MANAGED EXTRA-DATA\n.*?^[ \t]*# END MANAGED EXTRA-DATA",
         block,
         text,
-        flags=re.S,
+        flags=re.S | re.M,
     )
     if count != 1:
         print("Managed extra-data block not found exactly once", file=sys.stderr)
