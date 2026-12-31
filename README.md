@@ -1,85 +1,82 @@
-# CrealityPrint Flatpak — dépôt personnel, mis à jour depuis les releases officielles
+# CrealityPrint Flatpak — personal repository, auto-updated from official releases
 
-Ce dépôt empaquette l'AppImage officielle Linux x86_64 de **Creality Print**
-en Flatpak et la publie comme dépôt Flatpak personnel sur GitHub Pages.
+This repository packages the official Creality Print Linux x86_64 AppImage as
+a Flatpak and publishes it as a personal Flatpak repository on GitHub Pages.
 
-## Pourquoi ce dépôt existe
+## Why this repository exists
 
-Creality publie bien des builds Linux sur son dépôt GitHub
+Creality does publish Linux builds on its GitHub repository
 [`CrealityOfficial/CrealityPrint`](https://github.com/CrealityOfficial/CrealityPrint)
-(une AppImage et parfois un bundle `.flatpak`), mais :
+(an AppImage and sometimes a `.flatpak` bundle), but:
 
-- **Creality n'héberge aucun dépôt Flatpak** : avec l'AppImage ou le bundle
-  officiel, il n'y a **aucune mise à jour automatique** via `flatpak update` ;
-- le dépôt tiers **FlatPark** (`io.github.crealityofficial.CrealityPrint`)
-  fournit de l'auto-update, mais son manifeste, son wrapper et son checksum
-  sont contrôlés par un tiers non vérifié, et peuvent changer à tout moment ;
-- l'utilisateur voulait une **mise à jour automatique** de Creality Print tout
-  en gardant le contrôle de la chaîne de packaging.
+- **Creality hosts no Flatpak repository**: with the official AppImage or
+  bundle, there is **no automatic update** through `flatpak update`;
+- the third-party **FlatPark** repository (`io.github.crealityofficial.CrealityPrint`)
+  provides auto-updates, but its manifest, wrapper and checksum are controlled
+  by an unverified third party and can change at any time;
+- the user wanted **automatic updates** for Creality Print while keeping
+  control of the packaging chain.
 
-Ce dépôt existe donc pour fournir une **alternative auditable et personnelle** :
-le Flatpak est construit à partir de l'AppImage officielle de Creality, avec un
-workflow GitHub Actions public qui détecte les nouvelles releases, met à jour
-l'URL et le SHA-256, construit le paquet, signe le dépôt et le publie. Le code
-d'empaquetage est entièrement dans ce dépôt ; aucun binaire n'y est caché ou
-précompilé.
+This repository therefore exists to provide an **auditable, personal
+alternative**: the Flatpak is built from Creality's official AppImage, with a
+public GitHub Actions workflow that detects new releases, updates the URL and
+SHA-256, builds the package, signs the repository and publishes it. All
+packaging code is in this repository; no binary is hidden or prebuilt here.
 
-Ce dépôt n'est **pas affilié à Creality**, n'est pas officiel, et n'est pas
-publié sur Flathub.
+This repository is **not affiliated with Creality**, is not official, and is
+not published on Flathub.
 
-## Chaîne de confiance
+## Trust chain
 
-| Élément | Qui le contrôle / ce qui est vérifié |
+| Item | Who controls it / what is verified |
 |---|---|
-| Code de l'application | AppImage téléchargée **uniquement** depuis `github.com/CrealityOfficial/CrealityPrint/releases/...` (URL et SHA-256 épinglés dans le manifeste). |
-| Empaquetage Flatpak | Fichiers de ce dépôt (`flatpak/`), construits par GitHub Actions sur les runners GitHub à partir du manifeste. |
-| Mise à jour du manifeste | `scripts/update-manifest.py`, exécuté par le workflow planifié, qui lit l'API GitHub de Creality. |
-| Signature du dépôt Flatpak | Clé GPG dédiée, **privée uniquement dans les secrets GitHub Actions** ; clé publique dans `creality.flatpakrepo`. Elle ne sert qu'à signer ce dépôt. |
-| Hébergement | GitHub Pages de ce dépôt. |
-| API GitHub / HTTPS | GitHub. |
+| Application code | AppImage downloaded **only** from `github.com/CrealityOfficial/CrealityPrint/releases/...` (URL and SHA-256 pinned in the manifest). |
+| Flatpak packaging | Files in this repository (`flatpak/`), built by GitHub Actions on GitHub runners from the manifest. |
+| Manifest updates | `scripts/update-manifest.py`, run by the scheduled workflow, which reads Creality's GitHub API. |
+| Flatpak repository signature | Dedicated GPG key, **private key stored only in GitHub Actions secrets**; public key in `creality.flatpakrepo`. It is only used to sign this repository. |
+| Hosting | GitHub Pages for this repository. |
+| GitHub API / HTTPS | GitHub. |
 
-Ce que cela **ne garantit pas** :
+What this does **not** guarantee:
 
-- Creality ne signe pas GPG l'AppImage : la confiance porte sur le compte
-  GitHub officiel `CrealityOfficial` et sur HTTPS ;
-- le compte GitHub propriétaire de ce dépôt (et ses secrets Actions)
-  contrôle les mises à jour publiées ici ;
-- ce dépôt suit les **pré-releases** GitHub (Creality publie ses builds Linux
-  finis en pré-release avant de les promouvoir ; c'était déjà le cas de la
-  version `8.0.0.7738`). Une release marquée pré-release peut donc arriver
-  automatiquement. Pour restreindre aux stables, modifier
+- Creality does not GPG-sign the AppImage: trust rests on the official
+  `CrealityOfficial` GitHub account and on HTTPS;
+- the GitHub account owning this repository (and its Actions secrets)
+  controls the updates published here;
+- this repository tracks GitHub **pre-releases** (Creality publishes finished
+  Linux builds as pre-releases before promoting them; `8.0.0.7738` was already
+  such a case). A release marked as pre-release can therefore arrive
+  automatically. To restrict to stable releases, change
   `scripts/update-manifest.py`.
 
-## Permissions du Flatpak
+## Flatpak permissions
 
-Le manifeste est durci pour un usage **de découpe locale uniquement** :
+The manifest is hardened for **local slicing only**:
 
-- **retiré** : réseau (`--share=network`), tous les périphériques
-  (`--device=all`), `/media` ;
-- **conservé** : `home` (lire les modèles 3D, écrire les G-code), `/run/media`
-  (exporter sur clé USB/SD), `xdg-run/gvfs`, socket spacenav, Wayland/X11,
-  IPC, `LC_ALL=C.UTF-8`.
+- **removed**: network (`--share=network`), all devices (`--device=all`),
+  `/media`;
+- **kept**: `home` (read 3D models, write G-code), `/run/media` (export to
+  USB/SD), `xdg-run/gvfs`, spacenav socket, Wayland/X11, IPC, `LC_ALL=C.UTF-8`.
 
-Conséquences concrètes : l'application peut lire/modifier tout ton dossier
-personnel, mais ne peut **pas** se connecter à Internet, lancer une imprimante
-USB/série ni accéder à `/dev` ou `/media`. Vérifiable après installation :
+Practical consequences: the application can read/modify anything in your home
+directory, but **cannot** connect to the Internet, drive a USB/serial printer,
+or access `/dev` or `/media`. Verifiable after installation:
 
 ```bash
 flatpak info --user --show-permissions io.github.crealityofficial.CrealityPrint
 ```
 
-## Comment ça marche
+## How it works
 
-- Le Flatpak utilise **extra-data** : les petits fichiers de métadonnées sont
-  hébergés ici, et l'AppImage de ~227 Mo est téléchargée par Flatpak depuis la
-  release GitHub officielle de Creality au moment de l'installation ou de la
-  mise à jour (checksum épinglé dans le manifeste).
-- Les fichiers de packaging (`apply_extra.sh`, wrapper, `fonts.conf`, desktop,
-  metainfo, icône) sont adaptés du registre MIT de
-  [`flatpark/flatpark`](https://github.com/flatpark/flatpark). Voir
+- The Flatpak uses **extra-data**: the small metadata files are hosted here,
+  and the ~227 MB AppImage is downloaded by Flatpak from Creality's official
+  GitHub release at install or update time (checksum pinned in the manifest).
+- Packaging files (`apply_extra.sh`, wrapper, `fonts.conf`, desktop file,
+  metainfo, icon) are adapted from the MIT-licensed
+  [`flatpark/flatpark`](https://github.com/flatpark/flatpark) registry. See
   `LICENSE.flatpark`.
 
-## Installation sur la machine
+## Install on your machine
 
 ```bash
 flatpak remote-add --user --if-not-exists creality \
@@ -87,35 +84,34 @@ flatpak remote-add --user --if-not-exists creality \
 flatpak install --user creality io.github.crealityofficial.CrealityPrint
 ```
 
-Les mises à jour sont ensuite assurées automatiquement par `uupd` de Bluefin
-(`flatpak update --user`), comme pour les autres Flatpaks utilisateur.
-Mise à jour manuelle :
+Automatic updates are then handled by Bluefin's `uupd` (`flatpak update --user`),
+like any other user Flatpak. Manual update:
 
 ```bash
 flatpak update --user io.github.crealityofficial.CrealityPrint
 ```
 
-Si une version FlatPark est déjà installée, la désinstaller d'abord :
+If a FlatPark version is already installed, remove it first:
 
 ```bash
 flatpak uninstall --user io.github.crealityofficial.CrealityPrint
-flatpak remote-delete --user flatpark   # optionnel
+flatpak remote-delete --user flatpark   # optional
 ```
 
-## Vérifier ce que tu installes
+## Verify what you install
 
-1. Lis le manifeste : `flatpak/io.github.crealityofficial.CrealityPrint.yml`.
-   L'URL et le SHA-256 de l'AppImage s'y trouvent dans le bloc
-   `BEGIN MANAGED EXTRA-DATA`.
-2. Compare ce SHA-256 à celui de l'asset officiel sur l'API GitHub :
+1. Read the manifest: `flatpak/io.github.crealityofficial.CrealityPrint.yml`.
+   The AppImage URL, SHA-256 and size are in the `BEGIN MANAGED EXTRA-DATA`
+   block.
+2. Compare that SHA-256 with the official asset on the GitHub API:
    `https://api.github.com/repos/CrealityOfficial/CrealityPrint/releases`.
-3. Lis le workflow : `.github/workflows/publish.yml`.
-4. Après installation, vérifie les permissions :
+3. Read the workflow: `.github/workflows/publish.yml`.
+4. After installation, check permissions:
    `flatpak info --user --show-permissions io.github.crealityofficial.CrealityPrint`.
 
-## Configuration initiale du dépôt (mainteneur)
+## One-time repository setup (maintainer)
 
-1. Générer une clé de signature dédiée (sans phrase de passe) et l'exporter :
+1. Generate a dedicated signing key (no passphrase) and export it:
 
    ```bash
    export GNUPGHOME=$(mktemp -d)
@@ -126,12 +122,11 @@ flatpak remote-delete --user flatpark   # optionnel
    gh secret set GPG_KEY_ID --body "$KEY_ID"
    ```
 
-2. Activer GitHub Pages avec « GitHub Actions » comme source :
+2. Enable GitHub Pages with "GitHub Actions" as the source:
 
    ```bash
    gh api -X POST "repos/$OWNER/$REPO/pages" -f build_type=workflow
    ```
 
-3. Lancer le workflow une première fois (Actions → « Build and publish
-   CrealityPrint Flatpak » → Run workflow) ou attendre la planification
-   quotidienne.
+3. Run the workflow once (Actions → "Build and publish CrealityPrint Flatpak"
+   → Run workflow) or wait for the daily schedule.
