@@ -83,7 +83,7 @@ flatpak info --user --show-permissions io.github.crealityofficial.CrealityPrint
 
 ```bash
 flatpak remote-add --user --if-not-exists creality \
-  https://<owner>.github.io/crealityprint-flatpak/creality.flatpakrepo
+  https://y-solo.github.io/crealityprint-flatpak/creality.flatpakrepo
 flatpak install --user creality io.github.crealityofficial.CrealityPrint
 ```
 
